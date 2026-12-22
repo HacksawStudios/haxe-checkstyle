@@ -38,7 +38,7 @@ class SwitchParenthesesCheck extends Check {
 
 			var conditionToken = switchToken.getFirstChild();
 			if (conditionToken == null) continue;
-			var hasParentheses = conditionToken.matches(POpen);
+			var hasParentheses = isWrapped(conditionToken);
 			switch (policy) {
 				case REQUIRE:
 					if (!hasParentheses) {
@@ -51,6 +51,17 @@ class SwitchParenthesesCheck extends Check {
 				case IGNORE:
 			}
 		}
+	}
+
+	function isWrapped(condition:TokenTree):Bool {
+		if (!condition.matches(POpen)) return false;
+		var lastChild:Null<TokenTree> = condition.getLastChild();
+		if (lastChild == null || !lastChild.matches(PClose)) return false;
+		var next:Null<TokenTree> = condition.nextSibling;
+		while (next != null && next.isComment()) {
+			next = next.nextSibling;
+		}
+		return next != null && next.matches(BrOpen);
 	}
 
 	function isTypeCheck(parenOpen:TokenTree):Bool {
