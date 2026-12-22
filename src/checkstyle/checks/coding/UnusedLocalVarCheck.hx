@@ -184,7 +184,7 @@ class UnusedLocalVarCheck extends Check {
 
 		// '${name.doSomething()} or ${doSomething(name)} or ${name}
 		format = "\\$\\{(|.*[^_0-9a-zA-Z])" + name + "([^_0-9a-zA-Z].*|)\\}";
-		r = new EReg(format, "");
+		r = new EReg(format, "s");
 		if (r.match(s)) {
 			return FoundGoDeeper;
 		}

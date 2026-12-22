@@ -8,6 +8,7 @@ class UnusedLocalVarCheckTest extends CheckTestCase<UnusedLocalVarCheckTests> {
 		var check = new UnusedLocalVarCheck();
 		assertNoMsg(check, USED_INDEX);
 		assertNoMsg(check, STRING_INTERPOLATION);
+		assertNoMsg(check, STRING_INTERPOLATION_NEWLINE);
 		assertNoMsg(check, MACRO);
 		assertNoMsg(check, MACRO_REIFIED_VARS);
 		assertNoMsg(check, ANON_STRUCT_TYPE);
@@ -84,6 +85,20 @@ enum abstract UnusedLocalVarCheckTests(String) to String {
 			trace ('${index2.toString()}');
 			trace ('${Std.parseInt(index3)}');
 			trace ('${index4}');
+		}
+	}";
+	var STRING_INTERPOLATION_NEWLINE = "
+	abstractAndClass Test {
+		function a() {
+			var index:Array<String>;
+			final index2:Array<String>;
+			var index3:Array<String>;
+
+			trace ('${index.join('\\n')}');
+			trace ('${index2.join(\"\\n\")}\\n');
+			trace ('${
+				index3.join(',')
+			}');
 		}
 	}";
 	var STRING_INTERPOLATION_UNUSED = "
