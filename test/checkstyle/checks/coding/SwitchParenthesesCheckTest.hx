@@ -53,6 +53,36 @@ class SwitchParenthesesCheckTest extends CheckTestCase<SwitchParenthesesCheckTes
 	}
 
 	@Test
+	public function testWithGroupedMethodCall() {
+		assertNoMsg(configuredCheck(FORBID), WITH_GROUPED_METHOD_CALL);
+	}
+
+	@Test
+	public function testWithGroupedBinop() {
+		assertNoMsg(configuredCheck(FORBID), WITH_GROUPED_BINOP);
+	}
+
+	@Test
+	public function testWithGroupedArrayAccess() {
+		assertNoMsg(configuredCheck(FORBID), WITH_GROUPED_ARRAY_ACCESS);
+	}
+
+	@Test
+	public function testWithParenthesesAndComment() {
+		assertMsg(configuredCheck(FORBID), WITH_PARENTHESES_AND_COMMENT, FORBID_MSG);
+	}
+
+	@Test
+	public function testRequireWithGroupedMethodCall() {
+		assertMsg(configuredCheck(REQUIRE), WITH_GROUPED_METHOD_CALL, REQUIRE_MSG);
+	}
+
+	@Test
+	public function testRequireWithParenthesesAndComment() {
+		assertNoMsg(configuredCheck(REQUIRE), WITH_PARENTHESES_AND_COMMENT);
+	}
+
+	@Test
 	public function testIgnoreByDefault() {
 		assertNoMsg(new SwitchParenthesesCheck(), WITH_PARENTHESES);
 	}
@@ -104,6 +134,46 @@ enum abstract SwitchParenthesesCheckTests(String) to String {
 		function check(value:Int):Int {
 			switch ((cast value : Color)) {
 				case Red: return 1;
+				default: return 2;
+			}
+		}
+	}";
+
+	var WITH_GROUPED_METHOD_CALL = "
+	abstractAndClass Test {
+		function check(value:Null<String>):Int {
+			switch (value ?? '').trim() {
+				case 'a': return 1;
+				default: return 2;
+			}
+		}
+	}";
+
+	var WITH_GROUPED_BINOP = "
+	abstractAndClass Test {
+		function check(value:Int):Int {
+			switch (value) + 1 {
+				case 1: return 1;
+				default: return 2;
+			}
+		}
+	}";
+
+	var WITH_GROUPED_ARRAY_ACCESS = "
+	abstractAndClass Test {
+		function check(values:Array<Int>):Int {
+			switch (values)[0] {
+				case 0: return 1;
+				default: return 2;
+			}
+		}
+	}";
+
+	var WITH_PARENTHESES_AND_COMMENT = "
+	abstractAndClass Test {
+		function check(value:Int):Int {
+			switch (value) /* comment */ {
+				case 0: return 1;
 				default: return 2;
 			}
 		}
